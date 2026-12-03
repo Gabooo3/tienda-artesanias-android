@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: head(${form.id == null} ? 'Nuevo producto' : 'Editar producto')}"></head>
+<body class="bg-light">
+<nav th:replace="~{admin/fragmentos :: navbar('productos')}"></nav>
+<div class="container pb-5" style="max-width:760px">
+    <a th:href="@{/admin/productos}" class="small">&larr; Volver a productos</a>
+    <h1 class="h4 my-3" th:text="${form.id == null} ? 'Nuevo producto' : 'Editar producto'">Producto</h1>
+    <div th:replace="~{admin/fragmentos :: mensajes}"></div>
+    <form th:action="${form.id == null} ? @{/admin/productos} : @{/admin/productos/{id}(id=${form.id})}" th:object="${form}" method="post" class="card card-body">
+        <div class="mb-3">
+            <label class="form-label" for="nombre">Nombre</label>
+            <input type="text" id="nombre" th:field="*{nombre}" class="form-control" required maxlength="120">
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-4">
+                <label class="form-label" for="precio">Precio (CLP)</label>
+                <input type="number" id="precio" th:field="*{precio}" class="form-control" min="1" step="1" required>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="stock">Stock</label>
+                <input type="number" id="stock" th:field="*{stock}" class="form-control" min="0" step="1" required>
+            </div>
+            <div class="col-12 col-md-5">
+                <label class="form-label" for="categoriaId">Categoría</label>
+                <select id="categoriaId" th:field="*{categoriaId}" class="form-select" required>
+                    <option value="">Elige una</option>
+                    <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.activa} ? ${c.nombre} : ${c.nombre} + ' (inactiva)'">Cat</option>
+                </select>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="descripcion">Descripción</label>
+            <textarea id="descripcion" th:field="*{descripcion}" class="form-control" rows="4"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="materiales">Materiales</label>
+            <input type="text" id="materiales" th:field="*{materiales}" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="imagenUrl">URL de imagen</label>
+            <input type="url" id="imagenUrl" th:field="*{imagenUrl}" class="form-control" placeholder="https://...">
+            <img th:if="*{imagenUrl}" th:src="*{imagenUrl}" alt="" class="rounded mt-2" style="max-height:120px">
+        </div>
+        <div class="form-check mb-3" th:if="${form.id != null}">
+            <input type="checkbox" id="activo" th:field="*{activo}" class="form-check-input">
+            <label class="form-check-label" for="activo">Visible en la app</label>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a th:href="@{/admin/productos}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+<div th:replace="~{admin/fragmentos :: scripts}"></div>
+</body>
+</html>

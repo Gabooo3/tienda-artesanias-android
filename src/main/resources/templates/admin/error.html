@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: head('Error')}"></head>
+<body class="bg-light">
+<nav th:replace="~{admin/fragmentos :: navbar('')}"></nav>
+<div class="container py-5 text-center" style="max-width:560px">
+    <div class="display-4 text-muted" th:text="${status}">500</div>
+    <p class="lead" th:text="${mensaje}">Ocurrió un error</p>
+    <a th:href="@{/admin}" class="btn btn-primary">Volver al inicio</a>
+</div>
+</body>
+</html>

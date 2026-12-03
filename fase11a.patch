@@ -1,0 +1,89 @@
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1,5 +1,15 @@
++FROM gradle:8.10.2-jdk17 AS build
++WORKDIR /src
++COPY build.gradle.kts settings.gradle.kts gradle.properties ./
++RUN gradle dependencies --no-daemon -q > /dev/null || true
++COPY src ./src
++RUN gradle bootJar --no-daemon -q -x test
++
+ FROM eclipse-temurin:17-jre-alpine
+ WORKDIR /app
+-COPY build/libs/tienda-artesanias-backend-0.0.1.jar app.jar
++RUN addgroup -S app && adduser -S app -G app
++COPY --from=build /src/build/libs/tienda-artesanias-backend-0.0.1.jar app.jar
++USER app
++ENV SPRING_PROFILES_ACTIVE=prod
+ EXPOSE 8080
+-ENTRYPOINT ["java","-Xmx512m","-jar","app.jar"]
++ENTRYPOINT ["java","-XX:MaxRAMPercentage=75","-XX:+UseSerialGC","-jar","app.jar"]
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -28,6 +28,7 @@
+     runtimeOnly("org.postgresql:postgresql")
+     implementation("com.google.zxing:core:3.5.3")
+     implementation("com.google.zxing:javase:3.5.3")
++    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0")
+     testImplementation("org.springframework.boot:spring-boot-starter-test")
+     testImplementation("org.springframework.security:spring-security-test")
+     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+--- a/src/main/java/com/tiendaartesanias/backend/shared/infrastructure/AdminSeeder.java
++++ b/src/main/java/com/tiendaartesanias/backend/shared/infrastructure/AdminSeeder.java
+@@ -3,16 +3,21 @@
+ import com.tiendaartesanias.backend.cuentas.domain.Rol;
+ import com.tiendaartesanias.backend.cuentas.domain.Usuario;
+ import com.tiendaartesanias.backend.cuentas.domain.UsuarioRepository;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.boot.CommandLineRunner;
+ import org.springframework.security.crypto.password.PasswordEncoder;
+ import org.springframework.stereotype.Component;
+ 
+ import java.time.Instant;
++import java.util.Optional;
+ 
+ @Component
+ public class AdminSeeder implements CommandLineRunner {
+ 
++    private static final Logger log = LoggerFactory.getLogger(AdminSeeder.class);
++
+     private final UsuarioRepository repositorio;
+     private final PasswordEncoder passwordEncoder;
+     private final String adminEmail;
+@@ -33,7 +38,11 @@
+     @Override
+     public void run(String... args) {
+         String email = adminEmail.trim().toLowerCase();
+-        if (repositorio.existeEmail(email)) return;
++        Optional<Usuario> existente = repositorio.porEmail(email);
++        if (existente.isPresent()) {
++            actualizarPasswordSiCambio(existente.get());
++            return;
++        }
+         Usuario admin = new Usuario(
+             null,
+             "Administradora",
+@@ -47,5 +56,21 @@
+         );
+         repositorio.guardar(admin);
+     }
++
++    private void actualizarPasswordSiCambio(Usuario u) {
++        if (passwordEncoder.matches(adminPassword, u.getPasswordHash())) return;
++        repositorio.guardar(new Usuario(
++            u.getId(),
++            u.getNombre(),
++            u.getEmail(),
++            passwordEncoder.encode(adminPassword),
++            Rol.ADMIN,
++            u.getTelefono(),
++            u.getDireccion(),
++            true,
++            u.getCreadoEn()
++        ));
++        log.info("Password del admin {} actualizada desde la configuración", u.getEmail());
++    }
+ }
+ 

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: head('Categorías')}"></head>
+<body class="bg-light">
+<nav th:replace="~{admin/fragmentos :: navbar('categorias')}"></nav>
+<div class="container pb-5">
+    <h1 class="h4 mb-3">Categorías</h1>
+    <div th:replace="~{admin/fragmentos :: mensajes}"></div>
+    <div class="row g-4">
+        <div class="col-12 col-lg-8">
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead><tr><th>Nombre</th><th>Slug</th><th>Estado</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${categorias}" th:classappend="${!c.activa} ? 'table-secondary'">
+                            <td th:text="${c.nombre}">Nombre</td>
+                            <td class="text-muted small" th:text="${c.slug}">slug</td>
+                            <td><span class="badge" th:classappend="${c.activa} ? 'bg-success' : 'bg-secondary'" th:text="${c.activa} ? 'Activa' : 'Inactiva'">Activa</span></td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{/admin/categorias/{id}/editar(id=${c.id})}" class="btn btn-outline-primary btn-sm">Editar</a>
+                                <form th:action="@{/admin/categorias/{id}/activa(id=${c.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="activa" th:value="${!c.activa}">
+                                    <button type="submit" class="btn btn-sm" th:classappend="${c.activa} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                            th:text="${c.activa} ? 'Desactivar' : 'Activar'">Desactivar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(categorias)}"><td colspan="4" class="text-muted text-center">No hay categorías</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <form th:action="@{/admin/categorias}" method="post" class="card card-body">
+                <h2 class="h6">Nueva categoría</h2>
+                <div class="mb-2">
+                    <label class="form-label" for="nombre">Nombre</label>
+                    <input type="text" id="nombre" name="nombre" class="form-control" required maxlength="80">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="imagenUrl">URL de imagen</label>
+                    <input type="url" id="imagenUrl" name="imagenUrl" class="form-control" placeholder="https://...">
+                </div>
+                <button type="submit" class="btn btn-primary">Crear</button>
+            </form>
+        </div>
+    </div>
+</div>
+<div th:replace="~{admin/fragmentos :: scripts}"></div>
+</body>
+</html>

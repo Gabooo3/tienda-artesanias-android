@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: head('Editar categoría')}"></head>
+<body class="bg-light">
+<nav th:replace="~{admin/fragmentos :: navbar('categorias')}"></nav>
+<div class="container pb-5" style="max-width:560px">
+    <a th:href="@{/admin/categorias}" class="small">&larr; Volver a categorías</a>
+    <h1 class="h4 my-3">Editar categoría</h1>
+    <div th:replace="~{admin/fragmentos :: mensajes}"></div>
+    <form th:action="@{/admin/categorias/{id}(id=${categoria.id})}" method="post" class="card card-body">
+        <div class="mb-3">
+            <label class="form-label" for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" th:value="${categoria.nombre}" class="form-control" required maxlength="80">
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="imagenUrl">URL de imagen</label>
+            <input type="url" id="imagenUrl" name="imagenUrl" th:value="${categoria.imagenUrl}" class="form-control">
+        </div>
+        <div class="form-check mb-3">
+            <input type="checkbox" id="activa" name="activa" value="true" th:checked="${categoria.activa}" class="form-check-input">
+            <label class="form-check-label" for="activa">Activa</label>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a th:href="@{/admin/categorias}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+<div th:replace="~{admin/fragmentos :: scripts}"></div>
+</body>
+</html>

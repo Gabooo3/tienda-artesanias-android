@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: head('Pedido')}"></head>
+<body class="bg-light">
+<nav th:replace="~{admin/fragmentos :: navbar('pedidos')}"></nav>
+<div class="container pb-5">
+    <a th:href="@{/admin/pedidos}" class="small">&larr; Volver a pedidos</a>
+    <div class="d-flex flex-wrap align-items-center gap-3 my-3">
+        <h1 class="h4 mb-0" th:text="'Pedido ' + ${pedido.codigo}">Pedido</h1>
+        <span class="badge fs-6" th:classappend="${@fmt.claseEstado(pedido.estado)}" th:text="${@fmt.estado(pedido.estado)}">Pendiente</span>
+    </div>
+    <div th:replace="~{admin/fragmentos :: mensajes}"></div>
+    <div class="row g-4">
+        <div class="col-12 col-lg-8">
+            <div class="card">
+                <div class="card-header">Productos</div>
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead><tr><th>Producto</th><th class="text-end">Precio</th><th class="text-end">Cant.</th><th class="text-end">Subtotal</th></tr></thead>
+                        <tbody>
+                        <tr th:each="i : ${pedido.items}">
+                            <td th:text="${i.nombreSnapshot}">Producto</td>
+                            <td class="text-end" th:text="${@fmt.precio(i.precioSnapshot)}">$0</td>
+                            <td class="text-end" th:text="${i.cantidad}">1</td>
+                            <td class="text-end" th:text="${@fmt.precio(i.subtotal())}">$0</td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end" th:text="${@fmt.precio(pedido.subtotal)}">$0</td></tr>
+                        <tr><td colspan="3" class="text-end">Envío</td><td class="text-end" th:text="${@fmt.precio(pedido.costoEnvio)}">$0</td></tr>
+                        <tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end" th:text="${@fmt.precio(pedido.total)}">$0</td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card mb-3">
+                <div class="card-header">Entrega</div>
+                <div class="card-body small">
+                    <div class="fw-semibold" th:text="${pedido.nombreContacto}">Nombre</div>
+                    <div th:text="${pedido.telefonoContacto}">Teléfono</div>
+                    <div th:text="${pedido.direccionEntrega}">Dirección</div>
+                    <hr>
+                    <div class="text-muted">Cuenta: <span th:text="${pedido.usuarioEmail}">correo</span></div>
+                    <div class="text-muted">Creado: <span th:text="${@fmt.fecha(pedido.creadoEn)}">fecha</span></div>
+                    <div class="text-muted">Actualizado: <span th:text="${@fmt.fecha(pedido.actualizadoEn)}">fecha</span></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">Cambiar estado</div>
+                <div class="card-body d-grid gap-2">
+                    <form th:each="s : ${siguientes}" th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post"
+                          th:attr="onsubmit=${s.name() == 'CANCELADO'} ? 'return confirm(\'¿Cancelar el pedido? Se devolverá el stock.\')' : null">
+                        <input type="hidden" name="estado" th:value="${s}">
+                        <button type="submit" class="btn w-100"
+                                th:classappend="${s.name() == 'CANCELADO'} ? 'btn-outline-danger' : 'btn-primary'"
+                                th:text="${s.name() == 'CANCELADO'} ? 'Cancelar pedido' : 'Pasar a ' + ${@fmt.estado(s)}">Cambiar</button>
+                    </form>
+                    <p class="text-muted small mb-0" th:if="${#lists.isEmpty(siguientes)}">Este pedido ya está cerrado.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{admin/fragmentos :: scripts}"></div>
+</body>
+</html>
